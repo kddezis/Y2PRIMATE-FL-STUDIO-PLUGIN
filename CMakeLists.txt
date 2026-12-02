@@ -19,7 +19,10 @@ juce_add_plugin(Y2PRIMATE
     NEEDS_MIDI_OUTPUT FALSE
     COPY_PLUGIN_AFTER_BUILD ${Y2_COPY_AFTER_BUILD})
 
-juce_add_binary_data(Y2Assets SOURCES
+juce_add_binary_data(Y2Assets
+    NAMESPACE Y2Assets
+    HEADER_NAME BinaryData.h
+    SOURCES
     Assets/logo_y2.png
     Assets/banner.png
     Assets/passport.jpg
