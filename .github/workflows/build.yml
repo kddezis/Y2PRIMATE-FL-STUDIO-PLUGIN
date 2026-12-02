@@ -1,0 +1,36 @@
+name: Build Y2PRIMATE
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -B build -G "Visual Studio 17 2022" -A x64 -DY2_COPY_AFTER_BUILD=OFF
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Add yt-dlp + ffmpeg inside the plugin
+        shell: pwsh
+        run: |
+          $vst = Get-ChildItem -Path build -Recurse -Directory -Filter "Y2PRIMATE.vst3" | Select-Object -First 1
+          $tools = Join-Path $vst.FullName "Contents\x86_64-win\tools"
+          New-Item -ItemType Directory -Force -Path $tools | Out-Null
+          Invoke-WebRequest "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe" -OutFile "$tools\yt-dlp.exe"
+          Invoke-WebRequest "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip" -OutFile ffmpeg.zip
+          Expand-Archive ffmpeg.zip -DestinationPath ffmpeg_tmp
+          Copy-Item (Get-ChildItem ffmpeg_tmp -Recurse -Filter ffmpeg.exe | Select-Object -First 1).FullName "$tools\ffmpeg.exe"
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item $vst.FullName -Destination dist -Recurse
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Y2PRIMATE-VST3-Windows
+          path: dist
