@@ -20,7 +20,7 @@ jobs:
       - name: Add yt-dlp + ffmpeg inside the plugin
         shell: pwsh
         run: |
-          $vst = Get-ChildItem -Path build -Recurse -Directory -Filter "Y2PRIMATE.vst3" | Select-Object -First 1
+          $vst = Get-ChildItem -Path build -Recurse -Directory -Filter "*.vst3" | Where-Object { $_.FullName -match "VST3" } | Select-Object -First 1
           $tools = Join-Path $vst.FullName "Contents\x86_64-win\tools"
           New-Item -ItemType Directory -Force -Path $tools | Out-Null
           Invoke-WebRequest "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe" -OutFile "$tools\yt-dlp.exe"
@@ -29,6 +29,12 @@ jobs:
           Copy-Item (Get-ChildItem ffmpeg_tmp -Recurse -Filter ffmpeg.exe | Select-Object -First 1).FullName "$tools\ffmpeg.exe"
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Copy-Item $vst.FullName -Destination dist -Recurse
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Y2PRIMATE-V2-LA-SECUELA-VST3-Windows
+          path: dist
+
 
       - uses: actions/upload-artifact@v4
         with:
