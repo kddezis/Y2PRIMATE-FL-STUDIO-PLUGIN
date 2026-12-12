@@ -18,7 +18,7 @@ public:
     juce::AudioProcessorEditor* createEditor() override;
     bool hasEditor() const override { return true; }
 
-    const juce::String getName() const override { return "Y2PRIMATE"; }
+    const juce::String getName() const override { return "Y2PRIMATE V2 LA SECUELA"; }
     bool acceptsMidi() const override { return false; }
     bool producesMidi() const override { return false; }
     double getTailLengthSeconds() const override { return 0.0; }
@@ -32,6 +32,7 @@ public:
     void setStateInformation (const void* data, int size) override;
 
     juce::String outputFolder;
+    bool openFolderWhenDone = true;
 
 private:
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Y2PrimateProcessor)

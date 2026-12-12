@@ -19,6 +19,7 @@ void Y2PrimateProcessor::getStateInformation (juce::MemoryBlock& dest)
 {
     juce::MemoryOutputStream s (dest, true);
     s.writeString (outputFolder);
+    s.writeBool (openFolderWhenDone);
 }
 
 void Y2PrimateProcessor::setStateInformation (const void* data, int size)
@@ -26,6 +27,7 @@ void Y2PrimateProcessor::setStateInformation (const void* data, int size)
     juce::MemoryInputStream s (data, (size_t) size, false);
     auto f = s.readString();
     if (f.isNotEmpty()) outputFolder = f;
+    if (! s.isExhausted()) openFolderWhenDone = s.readBool();
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
